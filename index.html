@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            width: 350px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #4facfe;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            background: #4facfe;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0077ff;
+        }
+
+
+
+        ul {
+            list-style: none;
+            margin-top: 15px;
+            border-radius: 10px;
+            display: none;
+            padding: 10px;
+        }
+
+
+
+        li {
+            margin: 8px 0;
+            font-size: 16px;
+            color: white;
+        }
+
+        li:last-child {
+            margin-bottom: 10px;
+        }
+
+        img {
+            width: 80px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Weather App</h1>
+
+        <div class="search-box">
+            <input type="text" name="" id="input" placeholder="Enter City">
+            <button id="searchBtn">Search</button>
+        </div>
+
+        <ul id="weather"></ul>
+
+    </div>
+
+
+    <script>
+
+        document.getElementById("searchBtn").addEventListener("click", async () => {
+
+            let city = document.getElementById("input").value.trim()
+
+            let api = "b5b084657183062eab7456a77473bd2b"
+
+            if (!city) {
+                alert("Enter City")
+                return
+            }
+
+
+            let url = (`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${api}&units=metric`)
+
+
+            try {
+
+                let response = await fetch(url)
+
+                let data = await response.json()
+                console.log(data)
+
+                if (data.cod !== 200) {
+                    alert(data.message)
+                    return
+                }
+                let icon = data.weather[0].icon
+                let iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`
+
+                let windKm = (data.wind.speed * 3.6).toFixed(2)
+
+                let weatherBox = document.getElementById("weather")
+
+                weatherBox.style.display = "block"
+                weatherBox.style.backgroundColor = "#0077ff"
+
+
+                weatherBox.innerHTML = `
+                <li><img src="${iconUrl}"></li>
+                <li>City: ${data.name}</li>
+                <li>Temp: ${data.main.temp} °C</li>
+                <li>Condition: ${data.weather[0].description}</li>
+                <li>Humidity: ${data.main.humidity} %</li>
+                <li> Wind Speed: ${windKm} km/hr</li>`
+            }
+            catch (err) {
+                alert("err")
+            }
+
+        })
+
+
+    </script>
+
+</body>
+
+</html>
